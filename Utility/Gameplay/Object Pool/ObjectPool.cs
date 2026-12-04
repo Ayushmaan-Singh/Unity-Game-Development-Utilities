@@ -14,6 +14,7 @@ namespace Astek
         public int Count => FIFO.Count;
         public bool CanBePooled => FIFO.Count < _maxSize || _canExpand;
         public bool CanRelease => FIFO.Count > 0;
+        public Type Type => typeof(T);
 
         public event Action<T> OnPooled = delegate { };
         public event Action<T> OnRelease = delegate { };
