@@ -27,45 +27,45 @@ namespace Astek.Gameplay
         [Header("Arc Layout")]
         [SerializeField, Min(1)] protected int initialCapacity = 10;
 
-        protected List<Transform> _cards;
+        protected List<Transform> _cardTransform;
         protected ArcLayout _layout = new(10);
 
-        private void Awake()
+        protected void Awake()
         {
-            _cards  = new(initialCapacity);
+            _cardTransform  = new(initialCapacity);
             _layout = new(initialCapacity);
         }
 
-        public void AddCard(Transform card)
+        public virtual void AddCard(Transform card)
         {
             card.SetParent(transform, false);
-            _cards.Add(card);
+            _cardTransform.Add(card);
             Relayout();
         }
-        public void RemoveCard(Transform card)
+        public virtual void RemoveCard(Transform card)
         {
-            _cards.Remove(card);
+            _cardTransform.Remove(card);
             Relayout();
         }
 
-        public ArcProperties BuildProperties() =>
+        public virtual ArcProperties BuildProperties() =>
             spacingMode switch
             {
                 ArcSpacingMode.Null => new ArcProperties()
                 {
-                    PointsOnArc = _layout.Count,
+                    PointsOnArc = _cardTransform.Count,
                     ArcAngle    = Mathf.Clamp(arcAngle, 0, maxArcAngle),
                     Radius      = radius,
                     AngleOffset = angleOffset
                 }.WithCentre(new Vector2(0f, -radius)),
-                ArcSpacingMode.Degrees => ArcProperties.FromSpacing(_layout.Count, radius, spacing, maxArcAngle, angleOffset)
+                ArcSpacingMode.Degrees => ArcProperties.FromSpacing(_cardTransform.Count, radius, spacing, maxArcAngle, angleOffset)
                     .WithCentre(new Vector2(0f, -radius)),
-                ArcSpacingMode.ArcLength => ArcProperties.FromArcLength(_layout.Count, radius, spacing, maxArcAngle, angleOffset)
+                ArcSpacingMode.ArcLength => ArcProperties.FromArcLength(_cardTransform.Count, radius, spacing, maxArcAngle, angleOffset)
                     .WithCentre(new Vector2(0f, -radius)),
                 _ => throw new ArgumentOutOfRangeException()
             };
-        
-        private void Relayout()
+
+        protected virtual void Relayout()
         {
             ArcProperties props = BuildProperties();
             _layout.Update(props); // always apply below, even if cached
@@ -73,8 +73,8 @@ namespace Astek.Gameplay
             for (int i = 0; i < _layout.Count; i++)
             {
                 ref readonly ArcPoint pt = ref _layout[i];
-                _cards[i].localPosition = pt.Position();
-                _cards[i].localRotation = pt.Rotation();
+                _cardTransform[i].localPosition = pt.Position();
+                _cardTransform[i].localRotation = pt.Rotation();
             }
         }
     }

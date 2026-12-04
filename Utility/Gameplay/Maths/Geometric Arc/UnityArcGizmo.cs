@@ -41,7 +41,7 @@ namespace Astek.Gameplay
                     _ => throw new ArgumentOutOfRangeException()
                 };
             }
-            _layout.Update(props);
+            if (!Application.isPlaying) _layout.Update(props);
 
             Matrix4x4 local = transform.localToWorldMatrix;
             Gizmos.matrix = local;
@@ -51,7 +51,7 @@ namespace Astek.Gameplay
             Gizmos.DrawWireSphere(new Vector2(props.CentreX, props.CentreY), pointRadius * 1.5f);
 
             // Faint guide: the maximum allowed sweep
-            DrawArc(props.CentreX + angleOffset - maxArcAngle * 0.5f, props.CentreY + angleOffset + maxArcAngle * 0.5f,
+            DrawArc(angleOffset - maxArcAngle * 0.5f, angleOffset + maxArcAngle * 0.5f,
                 new Color(1f, 1f, 1f, 0.15f), new Vector2(props.CentreX, props.CentreY));
 
             // Solid arc: the sweep actually in use
@@ -85,7 +85,7 @@ namespace Astek.Gameplay
                     Gizmos.matrix = local;
                 }
 
-                if (spacingMode!=ArcSpacingMode.Null && showIndices)
+                if (spacingMode != ArcSpacingMode.Null && showIndices)
                     Handles.Label(transform.TransformPoint(pos + Vector3.up * (pointRadius * 2f)),
                         $"{i}  ({pt.RotationDeg:0.#}°)");
             }
